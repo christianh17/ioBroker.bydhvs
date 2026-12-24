@@ -165,6 +165,28 @@ describe('lib/methods – countSetBits', () => {
     });
 });
 
+describe('lib/methods – mergeBalancingCells', () => {
+    it('behält bei 128 Zellen nur die ursprünglichen Balancing-Flags', () => {
+        const initial = '514a4000'.repeat(4);
+        assert.strictEqual(methods.mergeBalancingCells(initial, '1201aa22' + '00'.repeat(12), 128), initial);
+    });
+
+    it('erweitert 128 um die zusätzlichen 32 Zellen', () => {
+        const initial = '514a40000aa5a555080a04000000'.padEnd(32, '0');
+        const additional = '1201aa22' + '00'.repeat(12);
+        const merged = methods.mergeBalancingCells(initial, additional, 160);
+        assert.strictEqual(merged, initial + '1201aa22');
+        assert.strictEqual(methods.countSetBits(merged), methods.countSetBits(initial) + 9);
+    });
+
+    it('erweitert 128 um genau 16 Zellen', () => {
+        const initial = 'ff'.repeat(16);
+        const merged = methods.mergeBalancingCells(initial, 'a500' + '00'.repeat(14), 144);
+        assert.strictEqual(merged.length, 36);
+        assert.strictEqual(merged.slice(-4), 'a500');
+    });
+});
+
 // ════════════════════════════════════════════════════════════════════════════
 // 2. checkPacket Tests
 // ════════════════════════════════════════════════════════════════════════════

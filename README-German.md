@@ -15,6 +15,8 @@ Batterie-Details: Steuerung, ob die Details zu den Zellen gelesen werden sollen
 
 Lesezyklen zu Batterie-Details: Anzahl der "Normal-Lese-Zyklen" bis wieder einmal die Diagnose-Daten gelesen werden. Hier die Warnung dazu: Ich habe keine Idee ob man sich durch häufige Diagnose-Messungen Nachteile einhandelt, daher empfehle ich den Wert möglichst hoch zu setzen. Ich wüsste auch nicht was man mit den Diagnose-Daten im regelmäßigen Poll anfangen sollte. 
 
+Schlägt eine Detailabfrage fehl, werden vollständig gelesene Systemdaten und Tower veröffentlicht. Die Werte unvollständig gelesener Tower bleiben unverändert; beide Verbindungszustände zeigen einen Fehler. Beim nächsten Poll wird die Detailabfrage erneut versucht.
+
 Zu den Batterie-Größen: Der Adapter funktioniert für Zelltemperaturen und ZellSpannungen bei 2-5 Batterie-Modulen. 
 
 [Zurück zur automatisch übersetzten Readme](README.md)

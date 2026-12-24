@@ -111,6 +111,7 @@ class bydhvsControll extends utils.Adapter {
         this.buf2int32US = _methods.buf2int32US.bind(this);
         this.decodePacketNOP = _methods.decodePacketNOP.bind(this);
         this.countSetBits = _methods.countSetBits.bind(this);
+        this.mergeBalancingCells = _methods.mergeBalancingCells.bind(this);
 
         // Fix: myErrors an this binden (sonst TypeError in decodePacket1)
         this.myErrors = constants.myErrors;
@@ -259,7 +260,7 @@ class bydhvsControll extends utils.Adapter {
         return n.length >= width ? n : new Array(width - n.length + 1).join(z) + n;
     }
 
-    setStates() {
+    setStates(completedTowers = null) {
         let ObjTowerString = '';
 
         this.log.silly(`hvsSerial       >${hvsSerial}<
@@ -329,6 +330,9 @@ class bydhvsControll extends utils.Adapter {
             // For every tower
             this.log.silly(`Tower attributes: ${JSON.stringify(towerAttributes)}`);
             for (let t = 0; t < towerAttributes.length; t++) {
+                if (completedTowers && !completedTowers.has(t)) {
+                    continue;
+                }
                 try {
                     if (ConfBydTowerCount > 1) {
                         ObjTowerString = `.Tower_${t + 1}`;
@@ -491,22 +495,52 @@ class bydhvsControll extends utils.Adapter {
 
         return new Promise(resolve => {
             let _settled = false;
-            const safeResolve = (v) => {
-                if (_settled) {
-                    return;
-                }
-                _settled = true;
-                resolve(v);
-            };
-
+            let baseDataComplete = false;
+            let detailsStarted = false;
+            const completedTowers = new Set();
             const cleanup = () => {
                 this.log.debug('Schließe Socket-Verbindung und setze State zurück');
                 try {
                     socket.destroy();
                 } catch (_e) { /* ignore */ }
-                this._socket = null;
-                myState = 0;
+                if (this._socket === socket) {
+                    this._socket = null;
+                    this._cancelPoll = null;
+                    myState = 0;
+                }
             };
+
+            const complete = () => {
+                if (!_settled) {
+                    _settled = true;
+                    cleanup();
+                    resolve(true);
+                }
+            };
+
+            const fail = message => {
+                if (_settled) {
+                    return;
+                }
+                _settled = true;
+                this.log.error(message);
+                this.setStateChangedAsync('info.connection', { val: false, ack: true })
+                    .catch(err => this.log.error(`Cannot update info.connection: ${err.message}`));
+                try {
+                    if (baseDataComplete) {
+                        this.setStates(completedTowers);
+                    }
+                } catch (err) {
+                    this.log.error(`Cannot publish completed polling data: ${err.message}`);
+                } finally {
+                    if (detailsStarted) {
+                        myNumberforDetails = ConfBatDetailshowoften;
+                    }
+                    cleanup();
+                    resolve(false);
+                }
+            };
+            this._cancelPoll = fail;
 
             let _lastRequestIndex = 0;
             let _lastNextState = 2;
@@ -519,6 +553,9 @@ class bydhvsControll extends utils.Adapter {
                 _lastNextState = nextState;
                 return new Promise(res => {
                     setTimeout(() => {
+                        if (_settled) {
+                            return res();
+                        }
                         this.log.debug(`→ Sende Request [${requestIndex}] und wechsle in State ${nextState}`);
                         myState = nextState;
                         socket.write(constants.myRequests[requestIndex]);
@@ -562,6 +599,7 @@ return;
                             socket.removeListener('data', onData);
                             socket.removeListener('timeout', onTimeout);
                             socket.removeListener('error', onError);
+                            socket.removeListener('close', onClose);
                             const packet = buffer.slice(0, expectedLength);
                             this.log.debug(`← Vollständiges Paket (${packet.length} Bytes, cmd=0x${buffer[1].toString(16)}) in State ${myState}`);
                             res(packet);
@@ -597,25 +635,30 @@ return;
             };
 
             socket.setTimeout(timeout);
+            socket.on('timeout', () => fail(`Socket Timeout in State ${myState}`));
+            socket.on('close', hadError => fail(`Socket geschlossen (hadError=${hadError}) in State ${myState}`));
 
             // Fix: error-Handler VOR connect registrieren, damit ECONNREFUSED/ETIMEDOUT
             // nicht als unhandled error den Prozess crashen
             socket.once('error', err => {
-                this.log.error(`❌ Socket-Fehler: ${err.message}`);
-                this.setStateChangedAsync('info.connection', { val: false, ack: true }).catch(() => {});
-                cleanup();
-                safeResolve(false);
+                fail(`❌ Socket-Fehler: ${err.message}`);
             });
 
             try {
                 socket.connect(8080, this.config.ConfIPAdress, async () => {
+                    if (_settled) {
+                        return;
+                    }
                     this.log.debug(`Socket verbunden mit ${this.config.ConfIPAdress}:8080`);
                     try {
                         myState = 2;
                         await sendRequest(0, 2);
 
-                        while (true) {
+                        while (!_settled) {
                             const data = await waitForData();
+                            if (_settled) {
+                                return;
+                            }
 
                             if (!this.checkPacket(data)) {
                                 // Modbus Exception? → Retry, BMS evtl. gerade beschäftigt
@@ -630,6 +673,9 @@ return;
                                         const exceptionRecoveryTimeout = Math.max(timeout * 3, 6000);
                                         socket.setTimeout(RETRY_DELAY_MS + exceptionRecoveryTimeout);
                                         await new Promise(r => setTimeout(r, RETRY_DELAY_MS));
+                                        if (_settled) {
+                                            return;
+                                        }
                                         socket.setTimeout(exceptionRecoveryTimeout);
                                         await sendRequest(_lastRequestIndex, _lastNextState);
                                         continue;
@@ -637,21 +683,9 @@ return;
                                     this.log.error(
                                         `❌ Modbus Exception in State ${myState} – maximale Retries (${MAX_RETRIES}) erreicht`,
                                     );
-                                    // Graceful Degradation: States >= 11 betreffen nur Zellen > 128
-                                    // Basis-Daten (SOC, Volt, Temp etc.) sind bereits vollständig vorhanden
-                                    if (myState >= 11) {
-                                        this.log.warn(
-                                            `⚠️ Überspringe erweiterte Zelldaten (State ${myState}) – Zellen >128 nicht verfügbar. Fahre mit vorhandenen Teildaten fort.`,
-                                        );
-                                        this.setStates();
-                                        cleanup();
-                                        return safeResolve(true);
-                                    }
                                 }
-                                this.log.warn(`⚠️ Ungültiges Paket empfangen in State ${myState}`);
-                                this.setStateChangedAsync('info.connection', { val: false, ack: true }).catch(() => {});
-                                cleanup();
-                                return safeResolve(false);
+                                fail(`⚠️ Ungültiges Paket empfangen in State ${myState}`);
+                                return;
                             }
                             _retryCount = 0; // Erfolg → Zähler zurücksetzen
 
@@ -675,13 +709,14 @@ return;
                                 case 4:
                                     this.log.debug('➡️ State 4: Verarbeite Paket 2');
                                     this.decodePacket2(data);
+                                    baseDataComplete = true;
                                     if (myNumberforDetails < ConfBatDetailshowoften || !ConfBatDetails) {
                                         this.log.debug('⚡ Details nicht notwendig – beende Zyklus');
                                         this.setStates();
-                                        cleanup();
-                                        return safeResolve(true);
+                                        return complete();
                                     }
                                     myNumberforDetails = 0;
+                                    detailsStarted = true;
                                     socket.setTimeout(timeout);
                                     await sendRequest(3, 5);
                                     break;
@@ -691,6 +726,9 @@ return;
                                     this.decodePacketNOP(data);
                                     socket.setTimeout(waitTime + timeout);
                                     await new Promise(res => setTimeout(res, waitTime));
+                                    if (_settled) {
+                                        return;
+                                    }
                                     await sendRequest(4, 6, 0);
                                     break;
 
@@ -725,13 +763,13 @@ return;
                                         this.log.debug('Mehr als 128 Zellen erkannt → sende weiteres Paket');
                                         await sendRequest(9, 11);
                                     } else if (ConfBydTowerCount > 1) {
+                                        completedTowers.add(0);
                                         this.log.debug('Mehrere Tower erkannt → Wechsel zu State 16');
                                         await sendRequest(16, 16);
                                     } else {
                                         this.log.debug('Alle Daten empfangen, beende...');
                                         this.setStates();
-                                        cleanup();
-                                        return safeResolve(true);
+                                        return complete();
                                     }
                                     break;
 
@@ -746,6 +784,9 @@ return;
                                     this.decodePacketNOP(data);
                                     socket.setTimeout(8000);
                                     await new Promise(res => setTimeout(res, 3000));
+                                    if (_settled) {
+                                        return;
+                                    }
                                     await sendRequest(11, 13, 0);
                                     break;
 
@@ -764,13 +805,13 @@ return;
                                 case 15:
                                     this.log.debug('➡️ State 15: Response13');
                                     this.decodeResponse13(data);
+                                    completedTowers.add(0);
                                     if (ConfBydTowerCount > 1) {
                                         await sendRequest(16, 16);
                                     } else {
                                         this.log.debug('Beende nach Response13');
                                         this.setStates();
-                                        cleanup();
-                                        return safeResolve(true);
+                                        return complete();
                                     }
                                     break;
 
@@ -779,6 +820,9 @@ return;
                                     this.decodePacketNOP(data);
                                     socket.setTimeout(waitTime + timeout);
                                     await new Promise(res => setTimeout(res, waitTime));
+                                    if (_settled) {
+                                        return;
+                                    }
                                     await sendRequest(4, 17, 0);
                                     break;
 
@@ -809,31 +853,22 @@ return;
                                 case 22:
                                     this.log.debug('➡️ State 22: Paket 8 (Tower 2)');
                                     this.decodePacket8(data, 1);
+                                    completedTowers.add(1);
                                     this.log.debug('✅ Alle Daten erfolgreich verarbeitet');
                                     this.setStates();
-                                    cleanup();
-                                    return safeResolve(true);
+                                    return complete();
 
                                 default:
-                                    this.log.warn(`❓ Unerwarteter Zustand: ${myState}`);
-                                    cleanup();
-                                    return safeResolve(false);
+                                    fail(`❓ Unerwarteter Zustand: ${myState}`);
+                                    return;
                             }
                         }
                     } catch (err) {
-                        this.log.error(`❌ Fehler im Ablauf: ${err.message}`);
-                        this.log.debug(err.stack);
-                        this.setStateChangedAsync('info.connection', { val: false, ack: true }).catch(() => {});
-                        cleanup();
-                        return safeResolve(false);
+                        fail(`❌ Fehler im Ablauf: ${err.message}`);
                     }
                 });
             } catch (err) {
-                this.log.error(`❌ Socket konnte nicht verbunden werden: ${err.message}`);
-                this.log.debug(err.stack);
-                this.setStateChangedAsync('info.connection', { val: false, ack: true }).catch(() => {});
-                cleanup();
-                return safeResolve(false);
+                fail(`❌ Socket konnte nicht verbunden werden: ${err.message}`);
             }
         });
     }
@@ -847,7 +882,9 @@ return;
                 this.log.warn(
                     `pollQuery: erkannter Stuck-State (myState=${myState}, seit ${Math.round(stuckSince / 1000)}s) – forciere Reset`,
                 );
-                if (this._socket) {
+                if (this._cancelPoll) {
+                    this._cancelPoll(`Polling abgebrochen: Zeitlimit für State ${myState} überschritten`);
+                } else if (this._socket) {
                     try {
                         this._socket.destroy();
                     } catch (_e) { /* ignore */ }
@@ -1080,8 +1117,12 @@ return;
         //starting with byte 101, ending with 131, Cell voltage 129-144
 
         // Balancing Flags
-        towerAttributes[towerNumber].balancing = data.slice(17, 33).toString('hex');
-        towerAttributes[towerNumber].balancingcount = this.countSetBits(data.slice(17, 33).toString('hex'));
+        towerAttributes[towerNumber].balancing = this.mergeBalancingCells(
+            towerAttributes[towerNumber].balancing,
+            data.slice(17, 33).toString('hex'),
+            hvsNumCells,
+        );
+        towerAttributes[towerNumber].balancingcount = this.countSetBits(towerAttributes[towerNumber].balancing);
 
         const MaxCells = 16;
         for (let i = 0; i < MaxCells; i++) {

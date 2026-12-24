@@ -37,11 +37,15 @@ Battery-details - every ... cycles :Also like above, should be clear
 Test Mode - show data in error log: If you check this box: the sent and recieved data are displayed in the error-log, so you can easily download the data and send it to me in case of errors.
 Copy and Paste does not work - the data is cut at the end. You will have to download it before you send it to me.
 
+If a poll fails during the detail read, completed system data and fully read towers are published; incomplete tower values retain their previous states. Both connection indicators report an error, and the next poll retries the detail read.
+
 [Link zur nativen deutschen Readme:](README-German.md)
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 1.5.13 (2026-12-24)
 - (copilot) Adapter requires node.js >= 22 now
+* (arteck) fix [issue with polling detail-data too often](https://github.com/christianh17/ioBroker.bydhvs/issues/557)
+* (arteck) Dependencies have been updated
 
 ### 1.5.12 (2026-05-01)
 * (arteck) fix exCode 0x04
@@ -56,9 +60,6 @@ Copy and Paste does not work - the data is cut at the end. You will have to down
 ### 1.5.9 (2026-04-25)
 * (arteck) fix wrong package
 * (arteck) fix Modbus-RTU
-
-### 1.5.8 (2026-04-23)
-* (arteck) typo
 
 ###
 

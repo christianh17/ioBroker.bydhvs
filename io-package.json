@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "bydhvs",
-    "version": "1.5.12",
+    "version": "1.5.13",
     "news": {
+      "1.5.13": {
+        "en": "Adapter requires node.js >= 22 now\nfix [issue with polling detail-data too often](https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nDependencies have been updated",
+        "de": "Adapter benötigt jetzt node.js >= 22\nFix [zu oft mit Umfragedaten] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nAbhängigkeiten wurden aktualisiert",
+        "ru": "Теперь для адаптера требуется файл node.js >= 22\nисправить [слишком частую проблему с подробными данными опросов] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nЗависимости обновлены",
+        "pt": "O adaptador exige node.js >= 2\nfix [problema com muitas pesquisas de dados] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nAs dependências foram atualizadas",
+        "nl": "Voor de adapter is nu node.js >= 22 nodig\n[probleem met te vaak enquêtegegevens] oplossen (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nAfhankelijkheden zijn bijgewerkt",
+        "fr": "Adapter nécessite node.js >= 22\nfix [problème lié aux données de sondage trop fréquentes] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nLes dépendances ont été mises à jour",
+        "it": "Adapter richiede node.js =2 ora\nfix [problema con i dati dei sondaggi troppo spesso] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nLe dipendenze sono aggiornate",
+        "es": "El adaptador necesita node.js >= 22 ahora\ncorregir [problema con los datos de sondeo muy a menudo] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nSe han actualizado las dependencias",
+        "pl": "Adapter wymaga teraz node.js >= 22\nnaprawić [problem z danymi szczegółów ankietowania zbyt często] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nZależności zostały zaktualizowane",
+        "uk": "Адаптер вимагає node.js >= 22 зараз\nвиправлено [проблему з занадто часто опитуванням детальних даних] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nЗалежності оновлено",
+        "zh-cn": "适配器现在需要 node.js >= 22\n修复 [轮询详细数据过于频繁的问题] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\n依赖关系已更新"
+      },
       "1.5.12": {
         "en": "fix exCode 0x04",
         "de": "exCode 0x04",
@@ -80,19 +93,6 @@
         "pl": "Zaktualizowano zależności\ndodaj aktualne informacje\ndodaj tworzenie do oddzielonego pliku",
         "uk": "Залежність було оновлено\nдодати інформацію\nдодати у відокремлений файл",
         "zh-cn": "依赖关系已更新\n添加当前信息\n将创建添加到分隔的文件"
-      },
-      "1.5.4": {
-        "en": "typo",
-        "de": "typo",
-        "ru": "опечатка",
-        "pt": "erro de digitação",
-        "nl": "type",
-        "fr": "typo",
-        "it": "tipo",
-        "es": "typo",
-        "pl": "typo",
-        "uk": "типи",
-        "zh-cn": "类型"
       }
     },
     "titleLang": {
