@@ -42,7 +42,7 @@ If a poll fails during the detail read, completed system data and fully read tow
 [Link zur nativen deutschen Readme:](README-German.md)
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 1.5.14 (2026-12-24)
 * (arteck) fix repo checker
 
 ### 1.5.13 (2026-12-24)
@@ -59,10 +59,6 @@ If a poll fails during the detail read, completed system data and fully read tow
 ### 1.5.10 (2026-04-26)
 * (arteck) fix Modbus Exception – fc=0x3 exCode=0x4 in State 7
 * (arteck) add Max retry attempts after error into settings
-
-### 1.5.9 (2026-04-25)
-* (arteck) fix wrong package
-* (arteck) fix Modbus-RTU
 
 ###
 

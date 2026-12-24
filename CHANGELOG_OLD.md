@@ -1,4 +1,8 @@
 # Older changes
+## 1.5.9 (2026-04-25)
+* (arteck) fix wrong package
+* (arteck) fix Modbus-RTU
+
 ## 1.5.8 (2026-04-23)
 * (arteck) typo
 

@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "bydhvs",
-    "version": "1.5.13",
+    "version": "1.5.14",
     "news": {
+      "1.5.14": {
+        "en": "fix repo checker",
+        "de": "Fix Repo Checker",
+        "ru": "исправить проверку репо",
+        "pt": "fix repo check",
+        "nl": "repo-checker repareren",
+        "fr": "fix repo checker",
+        "it": "fix repo checker",
+        "es": "arreglar repo",
+        "pl": "naprawiaj narzędzie do sprawdzania repozytorium",
+        "uk": "виправлено перевірку сховища",
+        "zh-cn": "修复回购检查器"
+      },
       "1.5.13": {
         "en": "Adapter requires node.js >= 22 now\nfix [issue with polling detail-data too often](https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nDependencies have been updated",
         "de": "Adapter benötigt jetzt node.js >= 22\nFix [zu oft mit Umfragedaten] (https://github.com/christianh17/ioBroker.bydhvs/issues/557)\nAbhängigkeiten wurden aktualisiert",
@@ -80,19 +93,6 @@
         "pl": "naprawić złe wysłanie pakietu\nrefaktoring",
         "uk": "виправити неправильний пакет відправлення\nрефакторинг",
         "zh-cn": "修正错误的软件包发送\n正在重构"
-      },
-      "1.5.5": {
-        "en": "Dependencies have been updated\nadd current info\nadd creates into separated file",
-        "de": "Abhängigkeiten wurden aktualisiert\naktuelles hinzufügen\nadd erzeugt in getrennte datei",
-        "ru": "Зависимости были обновлены\nдобавить текущую информацию\nдобавить в отдельный файл",
-        "pt": "As dependências foram atualizadas\nadicionar informações atuais\nadd cria em arquivo separado",
-        "nl": "Afhankelijkheden zijn bijgewerkt\nhuidige informatie toevoegen\ntoevoegen maakt aan gescheiden bestand",
-        "fr": "Les dépendances ont été actualisées\najouter l'info actuelle\najouter des créations dans un fichier séparé",
-        "it": "Le dipendenze sono state aggiornate\naggiungere informazioni attuali\naggiungere crea in file separati",
-        "es": "Se han actualizado las dependencias\nañadir información actual\nañadir crea en archivo separado",
-        "pl": "Zaktualizowano zależności\ndodaj aktualne informacje\ndodaj tworzenie do oddzielonego pliku",
-        "uk": "Залежність було оновлено\nдодати інформацію\nдодати у відокремлений файл",
-        "zh-cn": "依赖关系已更新\n添加当前信息\n将创建添加到分隔的文件"
       }
     },
     "titleLang": {
