@@ -12,7 +12,7 @@
 ![CodeQL](https://github.com/christianh17/ioBroker.bydhvs/actions/workflows/codeql.yml/badge.svg?branch=main)
 
 
-## bydhvs adapter for ioBroker
+# bydhvs adapter for ioBroker
 
 BYD HVS Battery poll data
 
@@ -42,6 +42,9 @@ If a poll fails during the detail read, completed system data and fully read tow
 [Link zur nativen deutschen Readme:](README-German.md)
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (arteck) fix repo checker
+
 ### 1.5.13 (2026-12-24)
 - (copilot) Adapter requires node.js >= 22 now
 * (arteck) fix [issue with polling detail-data too often](https://github.com/christianh17/ioBroker.bydhvs/issues/557)

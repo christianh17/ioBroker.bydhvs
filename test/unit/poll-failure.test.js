@@ -94,7 +94,7 @@ function createHarness(scenarios) {
         if (name === '@iobroker/adapter-core') {
             return { Adapter };
         }
-        if (name === 'net') {
+        if (name === 'node:net') {
             return { Socket };
         }
         if (name === './lib/crud') {

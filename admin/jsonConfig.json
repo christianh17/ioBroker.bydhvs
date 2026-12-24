@@ -94,13 +94,13 @@
             ]
         },
 
-         "ErrorHandling": {
+        "ErrorHandling": {
             "type": "header",
             "text": "Error handling",
             "size": 2,
             "newLine": true
         },
-         "ConfTestMode": {
+        "ConfTestMode": {
             "type": "checkbox",
             "label": "Test Mode - show data in error log",
             "newLine": true,
@@ -110,7 +110,7 @@
             "lg": 4,
             "xl": 4
         },
-         "ConfStoreRawMessages": {
+        "ConfStoreRawMessages": {
             "type": "checkbox",
             "label": "Enable to store the raw messages",
             "xs": 12,
@@ -119,7 +119,7 @@
             "lg": 4,
             "xl": 4
         },
-         "ConfMaxRetries": {
+        "ConfMaxRetries": {
             "newLine": true,
             "type": "number",
             "label": "Max retry attempts after error",
